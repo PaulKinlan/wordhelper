@@ -133,6 +133,37 @@ describe('HTTP server and /api/find handler', () => {
     assert.equal(badEncoding.status, 400);
   });
 
+  it('preserves literal $ sequences ($1, $$, $&) without String.replace expansion in SSR HTML', async () => {
+    for (const pattern of ['L$$K', 'L$1K']) {
+      const res = await fetch(`${baseUrl}/find/${encodeURIComponent(pattern)}`, {
+        headers: { Accept: 'text/html' }
+      });
+      assert.equal(res.status, 200);
+      const html = await res.text();
+      assert.ok(html.includes(`<title>C(ross|ode)word Helper: ${pattern}</title>`));
+      assert.ok(html.includes(`value="${pattern}"`));
+      const stateMatch = html.match(
+        /<script id="ssr-state" type="application\/json">([\s\S]*?)<\/script>/
+      );
+      assert.ok(stateMatch);
+      const state = JSON.parse(stateMatch[1]);
+      assert.equal(state.pattern, pattern);
+    }
+
+    const dollarAmp = 'L$&K';
+    const errRes = await fetch(`${baseUrl}/find/${encodeURIComponent(dollarAmp)}`, {
+      headers: { Accept: 'text/html' }
+    });
+    assert.equal(errRes.status, 400);
+    const errHtml = await errRes.text();
+    assert.ok(errHtml.includes('value="L$&amp;K"'));
+    const errStateMatch = errHtml.match(
+      /<script id="ssr-state" type="application\/json">([\s\S]*?)<\/script>/
+    );
+    assert.ok(errStateMatch);
+    assert.equal(JSON.parse(errStateMatch[1]).pattern, dollarAmp);
+  });
+
   it('rejects non-GET/HEAD methods with 405', async () => {
     const res = await fetch(`${baseUrl}/api/find`, { method: 'POST' });
     assert.equal(res.status, 405);

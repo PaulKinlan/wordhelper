@@ -108,15 +108,15 @@ function renderHtml({ pattern, mode, exclude, results, total, error, tokenCount 
   let html = template
     .replace(
       '<title>C(ross|ode)word Helper</title>',
-      `<title>${escapeHtml(pageTitle)}</title>`
+      () => `<title>${escapeHtml(pageTitle)}</title>`
     )
     .replace(
       'content="Crossword and Codeword helper. Helps you find all the words that match the letters you have."',
-      `content="${escapeHtml(metaDescription)}"`
+      () => `content="${escapeHtml(metaDescription)}"`
     )
     .replace(
       'content="A Crossword and Codeword helper. Helps you find all the words that match the letters you have."',
-      `content="${escapeHtml(metaDescription)}"`
+      () => `content="${escapeHtml(metaDescription)}"`
     );
 
   if (mode === 'codeword') {
@@ -137,12 +137,12 @@ function renderHtml({ pattern, mode, exclude, results, total, error, tokenCount 
 
   html = html.replace(
     /(<input\b[^>]*\bid="pattern"[^>]*\b)value=""/,
-    `$1value="${safePattern}"${error ? ' aria-invalid="true"' : ''}`
+    (_, prefix) => `${prefix}value="${safePattern}"${error ? ' aria-invalid="true"' : ''}`
   );
 
   html = html.replace(
     /(<input\b[^>]*\bid="exclude"[^>]*\b)value=""/,
-    `$1value="${safeExclude}"`
+    (_, prefix) => `${prefix}value="${safeExclude}"`
   );
 
   const visibleResults = Array.isArray(results) ? results.slice(0, SSR_LIMIT) : [];
@@ -156,7 +156,7 @@ function renderHtml({ pattern, mode, exclude, results, total, error, tokenCount 
       )
       .replace(
         '<p id="pattern-error" class="error-msg" role="alert" hidden></p>',
-        `<p id="pattern-error" class="error-msg" role="alert">${escapeHtml(error)}</p>`
+        () => `<p id="pattern-error" class="error-msg" role="alert">${escapeHtml(error)}</p>`
       );
   } else {
     const modeLabel = mode === 'codeword' ? ' in Codeword mode' : '';
@@ -171,7 +171,7 @@ function renderHtml({ pattern, mode, exclude, results, total, error, tokenCount 
       .replace('<div id="results" class="results" hidden>', '<div id="results" class="results">')
       .replace(
         '<p id="results-summary" class="results-summary" aria-live="polite"></p>',
-        `<p id="results-summary" class="results-summary" aria-live="polite">${escapeHtml(summaryText)}</p>`
+        () => `<p id="results-summary" class="results-summary" aria-live="polite">${escapeHtml(summaryText)}</p>`
       );
 
     if (total === 0) {
@@ -181,7 +181,7 @@ function renderHtml({ pattern, mode, exclude, results, total, error, tokenCount 
           : 'No matching words found. Double-check the pattern length and known letters.';
       html = html.replace(
         '<div id="empty-state" class="empty-state" hidden></div>',
-        `<div id="empty-state" class="empty-state">${escapeHtml(emptyTip)}</div>`
+        () => `<div id="empty-state" class="empty-state">${escapeHtml(emptyTip)}</div>`
       );
     } else {
       const wordCh = Math.max(7, (tokenCount || 4) + 3);
@@ -193,7 +193,7 @@ function renderHtml({ pattern, mode, exclude, results, total, error, tokenCount 
         .join('');
       html = html.replace(
         '<ol id="list" class="word-grid"></ol>',
-        `<ol id="list" class="word-grid" style="--word-ch: ${wordCh}ch">${itemsHtml}</ol>`
+        () => `<ol id="list" class="word-grid" style="--word-ch: ${wordCh}ch">${itemsHtml}</ol>`
       );
     }
   }
@@ -210,7 +210,7 @@ function renderHtml({ pattern, mode, exclude, results, total, error, tokenCount 
 
   html = html.replace(
     '<script id="ssr-state" type="application/json">{}</script>',
-    `<script id="ssr-state" type="application/json">${safeJsonForHtml(ssrState)}</script>`
+    () => `<script id="ssr-state" type="application/json">${safeJsonForHtml(ssrState)}</script>`
   );
 
   return html;
