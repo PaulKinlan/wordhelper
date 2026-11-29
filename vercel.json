@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/find", "destination": "/api/find.js" },
+    { "source": "/find/(.*)", "destination": "/api/find.js?pattern=$1" }
+  ]
+}
