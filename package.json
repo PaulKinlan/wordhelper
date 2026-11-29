@@ -1,17 +1,17 @@
 {
   "name": "crossword-helper",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Crossword and Codeword helper PWA and word pattern matcher",
+  "main": "lib/find.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node --check server.js api/find.js lib/find.js lib/find.mjs public/app.js public/sw.js"
   },
   "author": "Paul Kinlan",
   "license": "Apache-2.0",
   "engines": {
-    "node": "12.x"
-  },
-  "dependencies": {
-    "now": "^19.0.1"
+    "node": ">=20"
   }
 }

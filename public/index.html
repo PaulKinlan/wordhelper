@@ -2,191 +2,29 @@
 <html lang="en">
 
 <head>
-  <meta name="viewport" content="width=device-width">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>C(ross|ode)word Helper</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="twitter:title" content="Crossword and Codeword Helper">
   <meta name="twitter:description"
-    content="Crossword and Codeword helper. Helps you find all the words that match the letters you have."><!--DESCRIPTION-->
+    content="Crossword and Codeword helper. Helps you find all the words that match the letters you have.">
   <meta name="twitter:site" content="@paul_kinlan">
   <meta name="twitter:creator" content="@paul_kinlan">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://wordhelper.app//images/codeword-twitter.jpg">
-  <meta property="og:title" content="C(ross|ode)word Helper" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://wordhelper.app/" />
-  <meta property="og:image" content="https://wordhelper.app/images/codeword-twitter.jpg" />
+  <meta name="twitter:image" content="https://wordhelper.app/images/codeword-twitter.jpg">
+  <meta property="og:title" content="C(ross|ode)word Helper">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wordhelper.app/">
+  <meta property="og:image" content="https://wordhelper.app/images/codeword-twitter.jpg">
   <meta name="description"
     content="A Crossword and Codeword helper. Helps you find all the words that match the letters you have.">
-  <link rel="icon" type="image/png" href="/images/codeword-small.jpg">
-  <style>
-
-    html {
-      margin: 1em;
-    }
-
-    body {
-      max-width: 640px;
-      margin: auto;
-    }
-    h1 {
-      font-family: monospace;
-      text-align: center;
-    }
-
-    h1 a,
-    h1 a:visited {
-      color: black;
-    }
-
-    input[type=text] {
-      font-family: monospace;
-      width: 100%;
-      font-size: 2em;
-      display: block;
-      width: 90%;
-      height: 100%;
-      box-sizing: border-box;
-      max-width: 90%;
-      border: solid 1px black;
-      background-color: white;
-      border-right: none;
-    }
-
-    input[type=submit],
-    #share {
-      font-family: monospace;
-      font-size: 2em;
-      display: block;
-      height: 100%;
-      border: 1px solid black;
-      box-sizing: border-box;
-      border-left: none;
-      color: white;
-      background: black;
-      min-width: 4em;
-    }
-
-    #share {
-      height: initial;
-    }
-
-    input[type=submit].waiting {
-      color: transparent;
-      text-shadow: white 0 0 0;
-    }
-
-    #query {
-      display: flex;
-      height: 3em;
-      padding: 1em;
-    }
-
-    #results {
-      display: none;
-    }
-
-    #results.available {
-      display: block;
-    }
-
-    #results ol {
-      display: flex;
-      font-family: monospace;
-      padding: 1em;
-      flex-flow: wrap;
-      padding-left: 3em;
-      justify-content: space-between;
-    }
-
-    #results ol li {
-      margin-right: 1em;
-      margin-top: 1em;
-      padding-right: 2em;
-    }
-  </style>
-  <script>
-    const updateUI = (matches) => {
-      const results = document.getElementById('results');
-      const list = document.getElementById('list');
-
-      list.innerHTML = '';
-
-      for (let match of matches) {
-        const item = document.createElement('li');
-        item.innerText = match;
-        list.appendChild(item);
-      }
-
-      results.classList.add('available');
-    };
-
-    const share = async (event) => {
-      const pattern = document.getElementById('pattern');
-      navigator.share({ title: `Crossword Helper: ${pattern.value}`, url: window.location })
-    };
-
-    const search = (pattern) => {
-      const submit = document.getElementById('submit');
-      const results = document.getElementById('results');
-
-      const prevValue = submit.value;
-
-      submit.value = '⏳';
-      submit.classList.add('waiting');
-
-      fetch(`/api/find.js?pattern=${encodeURIComponent(pattern)}`)
-        .then(r => r.json())
-        .then(updateUI)
-        .then(_ => {
-          results.classList.add('available');
-          submit.classList.remove('waiting')
-          submit.value = prevValue;
-        });
-    }
-
-    const submit = async (event) => {
-      event.preventDefault();
-
-      const pattern = document.getElementById('pattern');
-      const patternVal = pattern.value;
-
-      search(patternVal);
-      
-      history.pushState(patternVal, `C(ross|ode)word Helper: ${patternVal}`, `/find/${patternVal}`)
-    };
-
-    addEventListener('load', () => {
-      const solver = document.getElementById('solver');
-      const shareBtn = document.getElementById('share');
-
-      solver.addEventListener('submit', submit);
-      shareBtn.addEventListener('click', share);
-
-      if ('share' in navigator === false) {
-        shareBtn.style.display = 'none';
-      }
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js')
-          .then(reg => console.log('Service Worker registered', reg))
-          .catch(err => console.error('Service Worker **not** registered', err));
-      }
-      else {
-        console.warn('Service Worker not supported in this browser');
-      }    
-    });
-
-    addEventListener('popstate', (event) => {
-      const pattern = event.state;
-      
-      const results = document.getElementById('results');
-      results.classList.remove('available');
-
-      search(pattern);
-    });
-  </script>
-   <script type="application/ld+json">
+  <link rel="icon" type="image/png" href="/images/web.png">
+  <link rel="apple-touch-icon" href="/images/web.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+  <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -198,30 +36,150 @@
         "@type": "Offer",
         "price": "0"
       },
-      "softwareVersion": "1.0.0",
+      "softwareVersion": "2.0.0",
       "browserRequirements": "Requires JavaScript. Requires HTML5.",
       "operatingSystem": "All"
     }
-    </script>
+  </script>
 </head>
 
 <body>
-  <h1><a href="/">C(ross|ode)word Helper</a></h1>
-  <form id="solver" method="POST" action="/find">
-    <label for="pattern">Pattern:</label>
-    <div id="query">
-      <input type="text" id="pattern" placeholder="e.g, L__K or L11K" autofocus value=""><!--[QUERY]-->
-      <input type="submit" id="submit" value="Find">
+  <a class="skip-link" href="#main-content">Skip to solver</a>
+
+  <header class="site-header">
+    <h1><a href="/">C(ross|ode)word Helper</a></h1>
+    <p class="subtitle">Find English words from known letters, blanks, and repeated-letter patterns.</p>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div class="solver-card">
+      <h2 id="solver-heading" class="visually-hidden">Word pattern solver</h2>
+      <form id="solver" method="GET" action="/find" novalidate>
+        <fieldset class="mode-toggle">
+          <legend class="visually-hidden">Puzzle mode</legend>
+          <label class="mode-option">
+            <input type="radio" id="mode-crossword" name="mode" value="crossword" checked>
+            <span>Crossword</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" id="mode-codeword" name="mode" value="codeword">
+            <span>Codeword</span>
+          </label>
+        </fieldset>
+
+        <p id="mode-note" class="mode-note">
+          Crossword mode: blanks (<code>_</code>, <code>.</code>, <code>?</code>) match any letter; matching numbers enforce equal letters.
+        </p>
+
+        <div class="field">
+          <label class="field-label" for="pattern">Word pattern</label>
+          <p id="pattern-hint" class="hint">
+            Enter letters <strong>A–Z</strong>, <code>_</code> or <code>.</code> for blanks (e.g.
+            <a href="/find/L__K" data-example="L__K" data-mode="crossword"><code>L__K</code></a>),
+            or numbers for repeated letters (e.g.
+            <a href="/find/L11K" data-example="L11K" data-mode="crossword"><code>L11K</code></a>,
+            <a href="/find/15%2019%208%203%206%2026%2015?mode=codeword" data-example="15 19 8 3 6 26 15" data-mode="codeword"><code>15 19 8 3 6 26 15</code></a>).
+          </p>
+
+          <div id="query" class="query-bar">
+            <div id="pattern-wrap" class="input-wrap">
+              <input
+                type="text"
+                id="pattern"
+                name="pattern"
+                value=""
+                placeholder="e.g. L__K or 15 19 8 3 6 26 15"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                enterkeyhint="search"
+                autofocus
+                aria-describedby="pattern-hint"
+                aria-errormessage="pattern-error"
+              >
+              <div class="input-actions">
+                <button type="button" id="insert-blank" class="icon-btn" title="Insert blank (_)" aria-label="Insert blank underscore">_</button>
+                <button type="button" id="clear-pattern" class="icon-btn" title="Clear pattern" aria-label="Clear pattern" hidden>&times;</button>
+              </div>
+            </div>
+            <button type="submit" id="submit" class="submit-btn">
+              <progress id="loading-spinner" class="loading-spinner" aria-label="Searching" hidden></progress>
+              <span id="submit-label">Find</span>
+            </button>
+          </div>
+
+          <p id="pattern-error" class="error-msg" role="alert" hidden></p>
+          <div id="pattern-preview" class="pattern-preview" aria-hidden="true" hidden></div>
+        </div>
+
+        <details id="codeword-options" class="codeword-options">
+          <summary>
+            Exclude solved letters
+            <span id="exclude-count" class="badge" hidden>0</span>
+          </summary>
+          <div class="exclude-panel">
+            <p id="exclude-hint" class="hint">
+              Letters already solved elsewhere in your puzzle won't be suggested for blank or numbered slots.
+            </p>
+            <div class="exclude-row">
+              <label for="exclude" class="visually-hidden">Excluded letters</label>
+              <input
+                type="text"
+                id="exclude"
+                name="exclude"
+                value=""
+                placeholder="e.g. ETAS"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                aria-describedby="exclude-hint"
+              >
+              <button type="button" id="clear-exclude" class="secondary-btn" hidden>Clear</button>
+            </div>
+            <div id="exclude-az" class="az-grid" role="group" aria-label="Toggle excluded letters"></div>
+          </div>
+        </details>
+      </form>
     </div>
-    <p>Enter as much as you know of an English word. When you don't known the letter, use _ (<a href="/find/L__K">L__K</a>). If you know two
-      letters are the same, use a number (<a href="/find/L11K">L11K</a>).</p>
-  </form>
-  <div id="results"><!--[RESULTSAVAILABLE]-->
-    <ol id="list">
-      <!--[RESULTS]-->
-    </ol>
-    <button id="share">Share</button>
-  </div>
+
+    <div id="results" class="results" hidden>
+      <div class="results-header">
+        <div>
+          <h2 id="results-heading" class="results-heading">Matching words</h2>
+          <p id="results-summary" class="results-summary" aria-live="polite"></p>
+        </div>
+        <div class="results-actions">
+          <button type="button" id="copy-words" class="secondary-btn" hidden>Copy words</button>
+          <button type="button" id="copy-link" class="secondary-btn" hidden>Copy link</button>
+          <button type="button" id="share" class="secondary-btn" hidden>Share</button>
+        </div>
+      </div>
+
+      <div id="results-error" class="error-banner" role="alert" hidden>
+        <span id="results-error-text"></span>
+        <button type="button" id="retry-search" class="secondary-btn">Retry</button>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden></div>
+
+      <ol id="list" class="word-grid"></ol>
+
+      <div id="pagination" class="pagination" hidden>
+        <button type="button" id="show-more" class="secondary-btn">Show more</button>
+      </div>
+
+      <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Tip: Select any matching word to copy it to your clipboard.</p>
+    <p id="offline-badge" class="offline-badge" hidden>Offline mode — cached queries remain available</p>
+  </footer>
+
+  <script id="ssr-state" type="application/json">{}</script>
 </body>
 
 </html>

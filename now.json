@@ -1,5 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/find/(.*)", "destination": "/api/find.js?pattern=$1" }
-  ]
-}
